@@ -12,7 +12,6 @@ import {
 } from "@/lib/actions/friends";
 import { FriendSearch } from "@/components/friends/friend-search";
 import { CopyInviteLinkButton } from "@/components/friends/copy-invite-link-button";
-import { FriendsLeaderboard } from "@/components/friends/friends-leaderboard";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { ConfirmSubmitButton } from "@/components/ui/confirm-submit-button";
@@ -88,12 +87,6 @@ export default async function FriendsPage() {
               </form>
             </div>
           ))}
-        </div>
-      )}
-
-      {friends.length > 0 && (
-        <div>
-          <FriendsLeaderboard entries={everyone} />
         </div>
       )}
 

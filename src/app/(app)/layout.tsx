@@ -1,10 +1,8 @@
 import { resolveBottomNavLinks } from "@/components/nav/links";
 import { redirect } from "next/navigation";
 import { requireProfile } from "@/lib/services/profile";
-import { listUnreadMilestones } from "@/lib/services/notifications";
 import { MobileNav } from "@/components/nav/mobile-nav";
 import { UserMenu } from "@/components/nav/user-menu";
-import { MilestoneCelebration } from "@/components/notifications/milestone-celebration";
 import { AppLogo } from "@/components/app-logo";
 
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
@@ -13,8 +11,6 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   if (!profile.onboarding_completed) {
     redirect("/onboarding");
   }
-
-  const milestones = await listUnreadMilestones(profile.id);
 
   return (
     <div className="min-h-svh md:flex md:min-h-svh md:items-center md:justify-center md:bg-surface md:p-6">
@@ -28,14 +24,12 @@ export default async function AppLayout({ children }: { children: React.ReactNod
             displayName={profile.display_name}
             username={profile.username}
             avatarUrl={profile.avatar_url}
-            level={profile.level}
             bottomNavHrefs={resolveBottomNavLinks(profile.bottom_nav_links).map((l) => l.href)}
           />
         </header>
         <main className="flex-1 overflow-y-auto px-4 pb-6 pt-6">{children}</main>
-        <MobileNav hrefs={profile.bottom_nav_links} />
+        <MobileNav hrefs={resolveBottomNavLinks(profile.bottom_nav_links).map((l) => l.href)} />
       </div>
-      <MilestoneCelebration milestones={milestones} />
     </div>
   );
 }

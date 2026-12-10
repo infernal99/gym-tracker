@@ -1,22 +1,18 @@
 import Link from "next/link";
 import { BarChart3, ChevronRight, Dumbbell, Flame, Settings, Trophy, Weight } from "lucide-react";
-import { AIMascotAvatar } from "@/components/ai/ai-mascot-avatar";
 import { requireProfile, getProfileStats } from "@/lib/services/profile";
 import { listWorkoutActivity } from "@/lib/services/training";
-import { listAchievementsWithProgress } from "@/lib/services/achievements";
 import { ProfileForm } from "@/components/profile/profile-form";
 import { WorkoutHeatmap } from "@/components/profile/workout-heatmap";
-import { CalorieCalculatorButton } from "@/components/profile/calorie-calculator-button";
 import { StatTile } from "@/components/ui/stat-tile";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 
 export default async function ProfilePage() {
   const profile = await requireProfile();
-  const [activity, stats, achievements] = await Promise.all([
+  const [activity, stats] = await Promise.all([
     listWorkoutActivity(profile.id),
     getProfileStats(profile.id),
-    listAchievementsWithProgress(profile.id),
   ]);
 
   const initials = profile.display_name
@@ -26,13 +22,9 @@ export default async function ProfilePage() {
     .join("")
     .toUpperCase();
 
-  const xpIntoLevel = profile.xp % 500;
-  const xpProgress = (xpIntoLevel / 500) * 100;
-  const unlockedCount = achievements.filter((a) => a.unlockedAt).length;
-
   return (
     <div className="max-w-2xl space-y-6">
-      <div className="glow-primary space-y-4 rounded-2xl border bg-card p-5">
+      <div className="rounded-2xl border bg-card p-5">
         <div className="flex items-center gap-4">
           <Avatar className="h-16 w-16 ring-2 ring-primary/30">
             {profile.avatar_url && (
@@ -44,21 +36,6 @@ export default async function ProfilePage() {
             <h1 className="truncate text-2xl font-bold tracking-tight">{profile.display_name}</h1>
             <p className="text-muted-foreground">@{profile.username}</p>
           </div>
-          <div className="shrink-0 text-right">
-            <p className="text-lg font-bold tabular-nums">Nivel {profile.level}</p>
-            <p className="stat-label">{profile.xp} XP</p>
-          </div>
-        </div>
-        <div className="space-y-1">
-          <div className="h-1.5 overflow-hidden rounded-full bg-muted">
-            <div
-              className="h-full rounded-full bg-primary transition-[width] duration-emphasis"
-              style={{ width: `${xpProgress}%` }}
-            />
-          </div>
-          <p className="text-right text-xs text-muted-foreground">
-            {xpIntoLevel} / 500 XP para el nivel {profile.level + 1}
-          </p>
         </div>
       </div>
 
@@ -75,20 +52,6 @@ export default async function ProfilePage() {
 
       <div className="grid gap-3">
         <Link
-          href="/ai"
-          className="card-interactive flex items-center justify-between rounded-xl border bg-card p-4"
-        >
-          <div className="flex items-center gap-3">
-            <AIMascotAvatar size={40} />
-            <div>
-              <p className="stat-label">Gym Tracker AI</p>
-              <p className="font-semibold">Tu entrenador digital</p>
-            </div>
-          </div>
-          <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground" />
-        </Link>
-
-        <Link
           href="/stats"
           className="card-interactive flex items-center justify-between rounded-xl border bg-card p-4"
         >
@@ -99,24 +62,6 @@ export default async function ProfilePage() {
             <div>
               <p className="stat-label">Estadísticas</p>
               <p className="font-semibold">Volumen y exportar</p>
-            </div>
-          </div>
-          <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground" />
-        </Link>
-
-        <Link
-          href="/achievements"
-          className="card-interactive flex items-center justify-between rounded-xl border bg-card p-4"
-        >
-          <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-success/10 text-success">
-              <Trophy className="h-5 w-5" />
-            </div>
-            <div>
-              <p className="stat-label">Logros</p>
-              <p className="font-semibold tabular-nums">
-                {unlockedCount} / {achievements.length}
-              </p>
             </div>
           </div>
           <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground" />
@@ -138,8 +83,6 @@ export default async function ProfilePage() {
           <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground" />
         </Link>
       </div>
-
-      <CalorieCalculatorButton profile={profile} />
 
       <Card>
         <CardHeader>

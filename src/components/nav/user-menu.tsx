@@ -19,13 +19,11 @@ export function UserMenu({
   displayName,
   username,
   avatarUrl,
-  level,
   bottomNavHrefs,
 }: {
   displayName: string;
   username: string;
   avatarUrl: string | null;
-  level: number;
   bottomNavHrefs: string[];
 }) {
   // Driving the icon from React state rather than from Base UI's
@@ -90,7 +88,7 @@ export function UserMenu({
           <div className="min-w-0">
             <p className="truncate text-sm font-medium leading-none">{displayName}</p>
             <p className="mt-1 truncate text-xs text-muted-foreground">
-              @{username} · Nivel {level}
+              @{username}
             </p>
           </div>
         </div>

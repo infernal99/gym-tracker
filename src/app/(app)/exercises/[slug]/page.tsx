@@ -3,7 +3,6 @@ import Link from "next/link";
 import { Dumbbell, Flame, TrendingUp, Trophy } from "lucide-react";
 import {
   getExerciseBySlug,
-  listFavoriteExerciseIds,
   getExerciseNote,
   listExercisesByIds,
 } from "@/lib/services/exercises";
@@ -13,13 +12,10 @@ import { muscleBadgeClass } from "@/lib/muscle-colors";
 import { difficultyLabels, movementTypeLabels } from "@/lib/exercise-labels";
 import { saveExerciseNoteAction } from "@/lib/actions/exercises";
 import { analyzePlateau } from "@/lib/calculations/strength";
-import { calculateExerciseRank } from "@/lib/calculations/exercise-rank";
 import { ExerciseChart } from "@/components/exercises/exercise-chart";
-import { ExerciseRankCard } from "@/components/exercises/exercise-rank-card";
 import { OneRepMaxCard } from "@/components/exercises/one-rep-max-card";
 import { PlateauCard } from "@/components/exercises/plateau-card";
 import { SideBalanceCard } from "@/components/exercises/side-balance-card";
-import { FavoriteButton } from "@/components/exercises/favorite-button";
 import { StatTile } from "@/components/ui/stat-tile";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -47,17 +43,14 @@ export default async function ExerciseDetailPage({
       combinedSinceFirst,
       sideBalance,
     },
-    favoriteIds,
     note,
     alternatives,
   ] = await Promise.all([
     getExerciseProgress(profile.id, exercise.id),
-    listFavoriteExerciseIds(profile.id),
     getExerciseNote(profile.id, exercise.id),
     listExercisesByIds(exercise.alternative_exercise_ids),
   ]);
 
-  const isFavorite = favoriteIds.has(exercise.id);
   const bestWeightPR = personalRecords.find((pr) => pr.record_type === "max_weight");
   const best1rmPR = personalRecords.find((pr) => pr.record_type === "best_1rm");
   const totalVolume = points.reduce((sum, p) => sum + p.volumeKg, 0);
@@ -70,8 +63,6 @@ export default async function ExerciseDetailPage({
     .reduce<(typeof points)[number] | null>((best, p) => (!best || p.e1rm > best.e1rm ? p : best), null);
   const allTimeBestE1rm = points.length > 0 ? Math.max(...points.map((p) => p.e1rm)) : 0;
   const plateau = analyzePlateau(points);
-  const totalSets = sessionPoints.reduce((sum, sp) => sum + sp.sets.length, 0);
-  const rank = calculateExerciseRank(totalSets, personalRecords.length);
 
   return (
     <div className="mx-auto max-w-2xl space-y-6">
@@ -104,7 +95,6 @@ export default async function ExerciseDetailPage({
             <p className="mt-2 text-sm text-muted-foreground">{exercise.description}</p>
           )}
         </div>
-        <FavoriteButton exerciseId={exercise.id} isFavorite={isFavorite} />
       </div>
 
       {points.length === 0 ? (
@@ -118,8 +108,6 @@ export default async function ExerciseDetailPage({
         </Card>
       ) : (
         <div className="space-y-4">
-          <ExerciseRankCard rank={rank} totalSets={totalSets} prCount={personalRecords.length} />
-
           <p className="stat-label">Mi progreso</p>
           <div className="grid grid-cols-2 gap-2.5">
             <StatTile

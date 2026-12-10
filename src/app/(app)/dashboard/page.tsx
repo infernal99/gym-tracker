@@ -3,15 +3,12 @@ import { CalendarPlus, Moon, NotebookPen } from "lucide-react";
 import { requireProfile } from "@/lib/services/profile";
 import { getDashboardStats } from "@/lib/services/dashboard";
 import { getWeeklySummary } from "@/lib/services/weekly-summary";
-import { getInsights } from "@/lib/services/insights";
 import { listTrainingDays } from "@/lib/services/training";
 import { listPendingShares } from "@/lib/services/routines";
 import { openLogAction } from "@/lib/actions/training";
 import { AlternateDayCard } from "@/components/training/alternate-day-card";
-import { MotivationBanner } from "@/components/dashboard/motivation-banner";
 import { SharedRoutineCard } from "@/components/routines/shared-routine-card";
 import { WeeklySummaryCard } from "@/components/dashboard/weekly-summary-card";
-import { InsightsCard } from "@/components/dashboard/insights-card";
 import { InstallBanner } from "@/components/pwa/install-banner";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -24,12 +21,11 @@ function greetingForHour(hour: number) {
 
 export default async function DashboardPage() {
   const profile = await requireProfile();
-  const [stats, trainingDays, weeklySummary, insights, pendingShares] =
+  const [stats, trainingDays, weeklySummary, pendingShares] =
     await Promise.all([
       getDashboardStats(profile.id, profile.active_template_id),
       profile.active_template_id ? listTrainingDays(profile.active_template_id) : Promise.resolve([]),
       getWeeklySummary(profile.id),
-      getInsights(profile.id),
       listPendingShares(profile.id),
     ]);
 
@@ -49,7 +45,6 @@ export default async function DashboardPage() {
     <div className="space-y-8">
       <InstallBanner />
       <SharedRoutineCard shares={pendingShares} />
-      <MotivationBanner summary={weeklySummary} />
       <div>
         <p className="text-muted-foreground">
           {greeting}, {firstName} 👋
@@ -189,8 +184,6 @@ export default async function DashboardPage() {
       )}
 
       <WeeklySummaryCard summary={weeklySummary} />
-
-      <InsightsCard insights={insights} />
 
       {stats.lastSession && (
         <Link

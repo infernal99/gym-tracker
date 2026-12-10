@@ -9,12 +9,9 @@ import {
   ClockCounterClockwise,
   House,
   ListChecks,
-  Sparkle,
   Star,
-  Trophy,
   User,
   Users,
-  UsersThree,
 } from "@phosphor-icons/react/ssr";
 
 export type NavLink = {
@@ -23,23 +20,21 @@ export type NavLink = {
   icon: Icon;
 };
 
-// Objetivos, Peso and Retos are deliberately left out: nobody used them,
-// and the menu read as cluttered. The routes still exist; they just aren't
-// linked anywhere. Re-add an entry here to bring one back.
+// Only what's needed to train is linked. Objetivos, Peso, Retos, Logros,
+// Grupos and the AI are deliberately left out to keep the app lean; their
+// routes still exist, just unlinked. Re-add an entry here to bring one back.
+// Amigos stays because sharing a routine goes through your friends list.
 //
 // Full nav — source list for the bottom tab bar and the header's "Más"
 // overflow menu, both resolved per-user from this master list.
 export const navLinks: NavLink[] = [
   { href: "/dashboard", label: "Hoy", icon: House },
-  { href: "/ai", label: "Gym Tracker AI", icon: Sparkle },
   { href: "/my-routine", label: "Mi rutina", icon: Star },
   { href: "/routines", label: "Rutinas", icon: ListChecks },
   { href: "/train/history", label: "Historial", icon: ClockCounterClockwise },
   { href: "/stats", label: "Estadísticas", icon: ChartBar },
   { href: "/exercises", label: "Ejercicios", icon: Barbell },
-  { href: "/achievements", label: "Logros", icon: Trophy },
   { href: "/friends", label: "Amigos", icon: Users },
-  { href: "/groups", label: "Grupos", icon: UsersThree },
   { href: "/profile", label: "Perfil", icon: User },
 ];
 
@@ -49,9 +44,9 @@ export const navLinks: NavLink[] = [
 // customized it (profiles.bottom_nav_links defaults to these same hrefs).
 export const DEFAULT_BOTTOM_NAV_HREFS = [
   "/dashboard",
-  "/routines",
-  "/exercises",
+  "/my-routine",
   "/train/history",
+  "/exercises",
   "/profile",
 ];
 
