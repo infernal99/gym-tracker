@@ -1,5 +1,9 @@
+import { PageTransition } from "@/components/motion/page-transition";
+
 // A template, unlike the layout, remounts on every navigation — which is
-// exactly what lets each screen play its entrance when you land on it.
+// what lets each screen animate in when you land on it. Sections nested a
+// level deeper (exercises/[slug], train/history/[id]…) get their own
+// template so moving within them animates too.
 export default function AppTemplate({ children }: { children: React.ReactNode }) {
-  return <div className="page-enter">{children}</div>;
+  return <PageTransition>{children}</PageTransition>;
 }

@@ -39,9 +39,22 @@ export function MobileNav({ hrefs }: { hrefs: string[] }) {
   const pathname = usePathname();
   const links = resolveBottomNavLinks(hrefs);
 
-  const activeIndex = links.findIndex(
+  const routeIndex = links.findIndex(
     (link) => pathname === link.href || pathname.startsWith(`${link.href}/`),
   );
+
+  // The tab you just tapped lights up immediately, not once the server has
+  // answered — waiting for the round trip made every tap feel ignored for a
+  // moment. Cleared as soon as the route actually changes (adjusting state
+  // during render, the documented alternative to an effect for this).
+  const [pendingHref, setPendingHref] = useState<string | null>(null);
+  const [seenPathname, setSeenPathname] = useState(pathname);
+  if (seenPathname !== pathname) {
+    setSeenPathname(pathname);
+    setPendingHref(null);
+  }
+  const pendingIndex = pendingHref ? links.findIndex((link) => link.href === pendingHref) : -1;
+  const activeIndex = pendingIndex !== -1 ? pendingIndex : routeIndex;
   // Plenty of pages (Mi rutina, Historial, Amigos…) live outside these five
   // tabs. Falling back to tab 0 there would claim you're on Hoy when you
   // aren't, so the ball is hidden instead — nothing is selected, because
@@ -49,11 +62,8 @@ export function MobileNav({ hrefs }: { hrefs: string[] }) {
   // fades out in place rather than sliding away first.
   const isOnTab = activeIndex !== -1;
   const [lastTabIndex, setLastTabIndex] = useState(isOnTab ? activeIndex : 0);
+  if (isOnTab && lastTabIndex !== activeIndex) setLastTabIndex(activeIndex);
   const index = isOnTab ? activeIndex : lastTabIndex;
-
-  useEffect(() => {
-    if (isOnTab) setLastTabIndex(activeIndex);
-  }, [isOnTab, activeIndex]);
 
   // Briefly stretches the ball along its direction of travel so the slide
   // reads as a liquid blob squishing into place, not a token gliding on
@@ -78,7 +88,10 @@ export function MobileNav({ hrefs }: { hrefs: string[] }) {
   };
 
   return (
-    <nav className="sticky bottom-0 z-50 shrink-0 px-3 pb-3 pt-1">
+    <nav
+      // Named so page transitions leave the bar standing still (globals.css).
+      style={{ viewTransitionName: "app-nav" }}
+      className="sticky bottom-0 z-50 shrink-0 px-3 pb-3 pt-1">
       <div className="relative">
         {/* The bar's own background+border. */}
         <div
@@ -147,7 +160,16 @@ export function MobileNav({ hrefs }: { hrefs: string[] }) {
               <Link
                 key={link.href}
                 href={link.href}
-                className="flex flex-1 flex-col items-center gap-1 py-1 text-[11px] font-medium tracking-[-0.01em]"
+                // Tabs are the screens you hop between all the time, so the
+                // whole page is fetched ahead (production only) and the tap
+                // is instant.
+                prefetch
+                // Slide toward where the tab sits: right of here → forward.
+                data-nav={isOnTab && i < index ? "back" : "forward"}
+                onClick={() => {
+                  if (!active) setPendingHref(link.href);
+                }}
+                className="flex flex-1 flex-col items-center gap-1 py-1 text-[11px] font-medium tracking-[-0.01em] transition-transform duration-150 active:scale-90"
               >
                 <Icon
                   // Solid glyph on the selected tab, outline on the rest —

@@ -1,4 +1,5 @@
 import { TrendingDown, TrendingUp } from "lucide-react";
+import { AnimatedNumber } from "@/components/motion/animated-number";
 
 export function StatTile({
   icon: Icon,
@@ -8,7 +9,7 @@ export function StatTile({
 }: {
   icon: React.ComponentType<{ className?: string }>;
   label: string;
-  value: string | number;
+  value: React.ReactNode;
   trend?: { value: string; positive: boolean } | null;
 }) {
   return (
@@ -31,7 +32,9 @@ export function StatTile({
         )}
       </div>
       <div>
-        <p className="stat-value">{value}</p>
+        <p className="stat-value">
+          {typeof value === "number" ? <AnimatedNumber value={value} /> : value}
+        </p>
         <p className="stat-label mt-0.5">{label}</p>
       </div>
     </div>

@@ -5,6 +5,7 @@ import { listWorkoutActivity } from "@/lib/services/training";
 import { ProfileForm } from "@/components/profile/profile-form";
 import { WorkoutHeatmap } from "@/components/profile/workout-heatmap";
 import { StatTile } from "@/components/ui/stat-tile";
+import { AnimatedNumber } from "@/components/motion/animated-number";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 
@@ -44,9 +45,9 @@ export default async function ProfilePage() {
         <StatTile
           icon={Weight}
           label="Volumen"
-          value={`${Math.round(stats.totalVolumeKg).toLocaleString("es-ES")} kg`}
+          value={<AnimatedNumber value={Math.round(stats.totalVolumeKg)} suffix=" kg" />}
         />
-        <StatTile icon={Flame} label="Racha" value={`${stats.currentStreak}d`} />
+        <StatTile icon={Flame} label="Racha" value={<AnimatedNumber value={stats.currentStreak} suffix="d" />} />
         <StatTile icon={Trophy} label="PRs" value={stats.totalPrs} />
       </div>
 

@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Check, Dumbbell, Flame, Layers, Trophy } from "lucide-react";
 import type { WeeklySummary } from "@/lib/services/weekly-summary";
 import { DeltaBadge } from "@/components/ui/delta-badge";
+import { AnimatedNumber } from "@/components/motion/animated-number";
 
 const WEEKDAY_INITIALS = ["L", "M", "X", "J", "V", "S", "D"];
 
@@ -16,7 +17,7 @@ function Row({
 }: {
   icon: React.ComponentType<{ className?: string }>;
   label: string;
-  value: string;
+  value: React.ReactNode;
   current: number;
   previous: number;
   unit?: string;
@@ -80,7 +81,12 @@ export function WeeklySummaryCard({ summary }: { summary: WeeklySummary }) {
                         : "border-border/60 bg-muted/40 text-muted-foreground"
                   }`}
                 >
-                  {trained ? <Check className="h-4 w-4" /> : ""}
+                  {trained ? (
+                    // Trained days tick in left to right.
+                    <Check className="pop-in h-4 w-4" style={{ animationDelay: `${200 + i * 60}ms` }} />
+                  ) : (
+                    ""
+                  )}
                 </div>
               </div>
             );
@@ -91,7 +97,7 @@ export function WeeklySummaryCard({ summary }: { summary: WeeklySummary }) {
           <Row
             icon={Dumbbell}
             label="Entrenamientos"
-            value={String(thisWeek.workouts)}
+            value={<AnimatedNumber value={thisWeek.workouts} />}
             current={thisWeek.workouts}
             previous={lastWeek.workouts}
             showDelta={hasComparisonBaseline}
@@ -99,7 +105,7 @@ export function WeeklySummaryCard({ summary }: { summary: WeeklySummary }) {
           <Row
             icon={Layers}
             label="Volumen"
-            value={`${Math.round(thisWeek.volumeKg).toLocaleString("es-ES")} kg`}
+            value={<AnimatedNumber value={Math.round(thisWeek.volumeKg)} suffix=" kg" />}
             current={thisWeek.volumeKg}
             previous={lastWeek.volumeKg}
             unit=" kg"
@@ -108,7 +114,7 @@ export function WeeklySummaryCard({ summary }: { summary: WeeklySummary }) {
           <Row
             icon={Layers}
             label="Series"
-            value={String(thisWeek.sets)}
+            value={<AnimatedNumber value={thisWeek.sets} />}
             current={thisWeek.sets}
             previous={lastWeek.sets}
             showDelta={hasComparisonBaseline}
@@ -116,7 +122,7 @@ export function WeeklySummaryCard({ summary }: { summary: WeeklySummary }) {
           <Row
             icon={Trophy}
             label="PRs"
-            value={String(thisWeek.prs)}
+            value={<AnimatedNumber value={thisWeek.prs} />}
             current={thisWeek.prs}
             previous={lastWeek.prs}
             showDelta={hasComparisonBaseline}

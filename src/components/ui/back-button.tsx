@@ -3,6 +3,7 @@
 import { ArrowLeft } from "lucide-react"
 import { useRouter } from "next/navigation"
 import { Button } from "@/components/ui/button"
+import { setNavDirection } from "@/components/motion/nav-direction"
 
 // Browser/OS back gestures aren't always available inside the app's phone
 // frame, so drill-down pages (reached by tapping into something, not from
@@ -24,6 +25,7 @@ export function BackButton({
       size="sm"
       className="-ml-2 gap-1 text-muted-foreground hover:text-foreground"
       onClick={() => {
+        setNavDirection("back")
         if (window.history.length > 1) {
           router.back()
         } else {

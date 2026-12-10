@@ -44,7 +44,7 @@ export default async function RoutinesPage() {
           </CardContent>
         </Card>
       ) : (
-        <Card className="divide-y divide-border overflow-hidden py-0">
+        <Card className="stagger divide-y divide-border overflow-hidden py-0">
           {templates.map((template) => (
             <div
               key={template.id}

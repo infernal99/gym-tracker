@@ -409,3 +409,185 @@
     transform: none;
   }
 }
+/* ── Page transitions ─────────────────────────────────────────────────────
+   Driven by React's <ViewTransition> (components/motion/page-transition).
+   The old screen eases out quickly and drifts a little the opposite way;
+   the new one slides in from the side you're heading to. <html data-nav>
+   (components/motion/nav-direction) flips the direction for going back. */
+:root {
+  --vt-shift: 44px;
+  --vt-ease-out: cubic-bezier(0.4, 0, 1, 1);
+  --vt-ease-in: cubic-bezier(0.16, 1, 0.3, 1);
+}
+html[data-nav="back"] {
+  --vt-shift: -44px;
+}
+
+/* Clicks during the animation go to the live page, not the overlay. */
+::view-transition {
+  pointer-events: none;
+}
+
+::view-transition-old(.page) {
+  animation: vt-page-out 180ms var(--vt-ease-out) both;
+}
+::view-transition-new(.page) {
+  animation: vt-page-in 380ms var(--vt-ease-in) 40ms both;
+}
+
+/* Screens animate nested inside the content area and clipped to it, so a
+   long page sliding in can't paint over the header or the tab bar, or
+   outside the phone frame on desktop. Browsers without nested groups just
+   skip the clipping. */
+main * {
+  view-transition-group: nearest;
+}
+::view-transition-group-children(app-main) {
+  overflow: clip;
+}
+::view-transition-group(app-main) {
+  animation: none;
+}
+::view-transition-old(app-main) {
+  display: none;
+}
+::view-transition-new(app-main) {
+  animation: none;
+}
+
+/* The header and the tab bar are the fixed frame the content moves
+   inside — they never animate themselves. */
+::view-transition-group(app-header),
+::view-transition-group(app-nav) {
+  animation: none;
+  z-index: 100;
+}
+::view-transition-old(app-header),
+::view-transition-old(app-nav) {
+  display: none;
+}
+::view-transition-new(app-header),
+::view-transition-new(app-nav) {
+  animation: none;
+}
+
+/* Loading skeleton handing over to the real content. */
+::view-transition-old(.skeleton-out) {
+  animation: vt-fade-out 160ms ease-out both;
+}
+
+@keyframes vt-page-out {
+  to {
+    opacity: 0;
+    transform: translateX(calc(var(--vt-shift) * -0.4)) scale(0.985);
+  }
+}
+@keyframes vt-page-in {
+  from {
+    opacity: 0;
+    transform: translateX(var(--vt-shift));
+  }
+}
+@keyframes vt-fade-out {
+  to {
+    opacity: 0;
+  }
+}
+
+/* ── Staggered entrance ───────────────────────────────────────────────────
+   Each screen's top-level sections rise in one after another when it
+   mounts. [data-page] is the template wrapper; nested section templates
+   are skipped so only the innermost page's sections stagger. `backwards`
+   (not `both`) so once it's done the element's own transforms apply again. */
+[data-page] > :not([data-page]) > * {
+  animation: rise-in 460ms var(--vt-ease-in) backwards;
+}
+[data-page] > :not([data-page]) > :nth-child(2) { animation-delay: 50ms; }
+[data-page] > :not([data-page]) > :nth-child(3) { animation-delay: 100ms; }
+[data-page] > :not([data-page]) > :nth-child(4) { animation-delay: 150ms; }
+[data-page] > :not([data-page]) > :nth-child(5) { animation-delay: 200ms; }
+[data-page] > :not([data-page]) > :nth-child(6) { animation-delay: 240ms; }
+[data-page] > :not([data-page]) > :nth-child(n + 7) { animation-delay: 280ms; }
+
+/* Same idea for lists inside a page: add .stagger to the list. */
+.stagger > * {
+  animation: rise-in 420ms var(--vt-ease-in) backwards;
+}
+.stagger > :nth-child(2) { animation-delay: 35ms; }
+.stagger > :nth-child(3) { animation-delay: 70ms; }
+.stagger > :nth-child(4) { animation-delay: 105ms; }
+.stagger > :nth-child(5) { animation-delay: 140ms; }
+.stagger > :nth-child(6) { animation-delay: 175ms; }
+.stagger > :nth-child(7) { animation-delay: 210ms; }
+.stagger > :nth-child(n + 8) { animation-delay: 240ms; }
+
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+
+/* Small things appearing in place: a check on a finished set, a trained
+   day lighting up. */
+.pop-in {
+  animation: pop-in 420ms cubic-bezier(0.34, 1.56, 0.64, 1) backwards;
+}
+@keyframes pop-in {
+  from {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+}
+
+/* The set form for the next set slides in after saving the previous one. */
+.form-swap {
+  animation: form-swap 320ms var(--vt-ease-in) backwards;
+}
+@keyframes form-swap {
+  from {
+    opacity: 0;
+    transform: translateX(14px);
+  }
+}
+
+/* Loading placeholders: a soft light sweeping across instead of a blink. */
+.shimmer {
+  position: relative;
+  overflow: hidden;
+  background-color: var(--card);
+}
+.shimmer::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  transform: translateX(-100%);
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    oklch(1 0 0 / 5%) 50%,
+    transparent 100%
+  );
+  animation: shimmer 1.4s ease-in-out infinite;
+}
+@keyframes shimmer {
+  to {
+    transform: translateX(100%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-old(*),
+  ::view-transition-new(*),
+  ::view-transition-group(*) {
+    animation-duration: 0s !important;
+    animation-delay: 0s !important;
+  }
+  [data-page] > :not([data-page]) > *,
+  .stagger > *,
+  .pop-in,
+  .form-swap,
+  .shimmer::after {
+    animation: none;
+  }
+}

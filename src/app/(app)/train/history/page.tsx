@@ -29,7 +29,7 @@ export default async function TrainHistoryPage() {
           </CardContent>
         </Card>
       ) : (
-        <Card className="divide-y divide-border overflow-hidden py-0">
+        <Card className="stagger divide-y divide-border overflow-hidden py-0">
           {sessions.map((session) => (
             <Link
               key={session.id}

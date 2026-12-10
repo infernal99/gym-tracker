@@ -10,7 +10,6 @@ import {
 import { requireProfile } from "@/lib/services/profile";
 import { muscleDotClass } from "@/lib/muscle-colors";
 import { ExerciseInfoDialog } from "@/components/exercises/exercise-info-dialog";
-import { FavoriteButton } from "@/components/exercises/favorite-button";
 import { ExerciseFiltersSheet } from "@/components/exercises/exercise-filters-sheet";
 import { ExerciseSearchInput } from "@/components/exercises/exercise-search-input";
 import { CreateExerciseDialog } from "@/components/exercises/create-exercise-dialog";
@@ -109,17 +108,6 @@ export default async function ExercisesPage({
       <div className="flex items-center justify-between">
         <h1 className="text-2xl font-bold tracking-tight">Ejercicios</h1>
         <div className="flex items-center gap-2">
-          <Link
-            href={onlyFavorites ? "/exercises" : "/exercises?favorites=1"}
-            className={`flex h-8 items-center gap-1.5 rounded-lg border px-2.5 text-sm font-medium transition-colors ${
-              onlyFavorites
-                ? "border-primary bg-primary text-primary-foreground"
-                : "border-border hover:bg-accent"
-            }`}
-          >
-            <Star className={`h-4 w-4 ${onlyFavorites ? "fill-current" : ""}`} />
-            Favoritos
-          </Link>
           <CreateExerciseDialog muscleGroups={muscleGroups} equipment={equipment} />
         </div>
       </div>
@@ -174,7 +162,7 @@ export default async function ExercisesPage({
                 <Sparkles className="h-3.5 w-3.5" />
                 Creados por ti
               </h2>
-              <ExerciseList exercises={createdExercises} favoriteIds={favoriteIds} />
+              <ExerciseList exercises={createdExercises} />
             </div>
           )}
 
@@ -184,7 +172,7 @@ export default async function ExercisesPage({
                 <Star className="h-3.5 w-3.5" />
                 En tu rutina
               </h2>
-              <ExerciseList exercises={myExercises} favoriteIds={favoriteIds} />
+              <ExerciseList exercises={myExercises} />
             </div>
           )}
 
@@ -194,7 +182,7 @@ export default async function ExercisesPage({
                 <h2 className="px-1 text-sm font-medium text-muted-foreground">
                   {myExercises.length > 0 ? "Otros ejercicios" : "Todos los ejercicios"}
                 </h2>
-                <ExerciseList exercises={otherExercises} favoriteIds={favoriteIds} />
+                <ExerciseList exercises={otherExercises} />
               </div>
             ) : (
               <Link
@@ -230,33 +218,20 @@ type ExerciseListItem = {
   equipment: { name: string } | null;
 };
 
-function ExerciseList({
-  exercises,
-  favoriteIds,
-}: {
-  exercises: ExerciseListItem[];
-  favoriteIds: Set<string>;
-}) {
+function ExerciseList({ exercises }: { exercises: ExerciseListItem[] }) {
   return (
-    <Card className="divide-y divide-border overflow-hidden py-0">
+    <Card className="stagger divide-y divide-border overflow-hidden py-0">
       {exercises.map((exercise) => (
         <ExerciseRow
           key={exercise.id}
           exercise={exercise}
-          isFavorite={favoriteIds.has(exercise.id)}
         />
       ))}
     </Card>
   );
 }
 
-function ExerciseRow({
-  exercise,
-  isFavorite,
-}: {
-  exercise: ExerciseListItem;
-  isFavorite: boolean;
-}) {
+function ExerciseRow({ exercise }: { exercise: ExerciseListItem }) {
   return (
     <div className="flex items-center gap-3 px-3 py-2.5 transition-colors duration-fast hover:bg-accent/40">
       <Link href={`/exercises/${exercise.slug}`} className="flex min-w-0 flex-1 items-center gap-3">
@@ -294,7 +269,6 @@ function ExerciseRow({
       </Link>
       <div className="flex shrink-0 items-center gap-0.5">
         <ExerciseInfoDialog exercise={exercise} />
-        <FavoriteButton exerciseId={exercise.id} isFavorite={isFavorite} />
       </div>
     </div>
   );

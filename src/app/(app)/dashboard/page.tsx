@@ -11,6 +11,7 @@ import { SharedRoutineCard } from "@/components/routines/shared-routine-card";
 import { WeeklySummaryCard } from "@/components/dashboard/weekly-summary-card";
 import { InstallBanner } from "@/components/pwa/install-banner";
 import { Button } from "@/components/ui/button";
+import { AnimatedNumber } from "@/components/motion/animated-number";
 import { Card, CardContent } from "@/components/ui/card";
 
 function greetingForHour(hour: number) {
@@ -61,7 +62,7 @@ export default async function DashboardPage() {
           a brighter edge and depth beneath it, so the thing you came here
           to do doesn't look like one more panel in a stack of identical
           panels. */}
-      <Card className="fade-up glow-primary overflow-hidden rounded-3xl shadow-xl shadow-black/25 ring-primary/25">
+      <Card className="glow-primary overflow-hidden rounded-3xl shadow-xl shadow-black/25 ring-primary/25">
         <CardContent className="pt-6">
           {stats.todayLog ? (
             // Something is already written down for today, so that stays the
@@ -136,13 +137,13 @@ export default async function DashboardPage() {
               <dl className="flex gap-7">
                 <div>
                   <dd className="font-mono text-2xl font-semibold leading-none tabular-nums">
-                    {stats.pendingDayExerciseCount}
+                    <AnimatedNumber value={stats.pendingDayExerciseCount} />
                   </dd>
                   <dt className="mt-1.5 text-xs text-muted-foreground">ejercicios</dt>
                 </div>
                 <div>
                   <dd className="font-mono text-2xl font-semibold leading-none tabular-nums">
-                    {stats.pendingDaySetCount}
+                    <AnimatedNumber value={stats.pendingDaySetCount} />
                   </dd>
                   <dt className="mt-1.5 text-xs text-muted-foreground">series</dt>
                 </div>
@@ -175,7 +176,7 @@ export default async function DashboardPage() {
           <h2 className="mb-2.5 text-sm font-semibold text-muted-foreground">
             Otros días de tu rutina
           </h2>
-          <div className="grid grid-cols-2 gap-2">
+          <div className="stagger grid grid-cols-2 gap-2">
             {otherDays.map((day) => (
               <AlternateDayCard key={day.id} day={day} />
             ))}

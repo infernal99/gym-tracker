@@ -72,7 +72,7 @@ export default async function MyRoutinePage() {
         slots={weekdaySlots}
       />
 
-      <div className="grid gap-3">
+      <div className="stagger grid gap-3">
         {days.map((day) => {
           const dayExercises = [...(day.workout_template_exercises ?? [])].sort(
             (a, b) => a.order_index - b.order_index,

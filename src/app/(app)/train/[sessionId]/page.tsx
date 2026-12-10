@@ -8,6 +8,8 @@ import { countCompletedSets, isExerciseDone } from "@/lib/set-utils";
 import { logSetAction, deleteSetAction } from "@/lib/actions/training";
 import { PlateCalculatorButton } from "@/components/training/plate-calculator";
 import { DeleteLogButton } from "@/components/training/delete-log-button";
+import { SaveSetButton } from "@/components/training/save-set-button";
+import { ViewTransition } from "react";
 import { SwapExerciseDialog } from "@/components/training/swap-exercise-dialog";
 import { ExerciseInfoDialog } from "@/components/exercises/exercise-info-dialog";
 import { LastTimeReference } from "@/components/training/last-time-reference";
@@ -204,7 +206,13 @@ export default async function TrainSessionPage({
           const done = isExerciseDone(ex);
           const isActive = ex.id === current.id;
           return (
-            <Link key={ex.id} href={`/train/${sessionId}?exercise=${ex.id}`} className="shrink-0">
+            <Link
+              key={ex.id}
+              href={`/train/${sessionId}?exercise=${ex.id}`}
+              // Earlier exercise → the card slides back the other way.
+              data-nav={i < currentIndex ? "back" : "forward"}
+              className="shrink-0 transition-transform duration-150 active:scale-95"
+            >
               <span
                 className={`flex h-9 items-center gap-1.5 rounded-full border px-3.5 text-sm font-medium transition-colors ${
                   isActive
@@ -214,7 +222,7 @@ export default async function TrainSessionPage({
                       : "border-border bg-card text-muted-foreground hover:bg-accent hover:text-foreground"
                 }`}
               >
-                {done ? <Check className="h-3.5 w-3.5" /> : <span className="tabular-nums">{i + 1}</span>}
+                {done ? <Check className="pop-in h-3.5 w-3.5" /> : <span className="tabular-nums">{i + 1}</span>}
                 {ex.exercises?.name}
               </span>
             </Link>
@@ -222,7 +230,9 @@ export default async function TrainSessionPage({
         })}
       </div>
 
-      <Card key={current.id}>
+      {/* Switching exercise slides the card out and the next one in. */}
+      <ViewTransition key={current.id} enter="page" exit="page" default="none">
+      <Card>
         <CardHeader>
           <div className="flex items-center justify-between">
             <CardTitle className="text-lg font-bold tracking-tight">
@@ -258,7 +268,7 @@ export default async function TrainSessionPage({
                           : "border-border text-muted-foreground hover:bg-accent"
                     }`}
                   >
-                    {slotDone ? <Check className="h-4 w-4" /> : setNumber}
+                    {slotDone ? <Check className="pop-in h-4 w-4" /> : setNumber}
                   </span>
                 </Link>
               );
@@ -281,7 +291,7 @@ export default async function TrainSessionPage({
                             : "border-border text-muted-foreground hover:bg-accent"
                       }`}
                     >
-                      {done && <Check className="h-3.5 w-3.5" />}
+                      {done && <Check className="pop-in h-3.5 w-3.5" />}
                       {side === "left" ? "Izquierda" : "Derecha"}
                     </span>
                   </Link>
@@ -344,7 +354,7 @@ export default async function TrainSessionPage({
                 activeSet,
                 activeSide,
               )}
-              className="space-y-3"
+              className="form-swap space-y-3"
             >
               <div className="grid grid-cols-3 gap-2">
                 <div className="space-y-1">
@@ -387,14 +397,12 @@ export default async function TrainSessionPage({
                   />
                 </div>
               </div>
-              <Button type="submit" size="lg" className="w-full duration-fast active:scale-[0.98]">
-                <Check className="h-4 w-4" />
-                {submitLabel}
-              </Button>
+              <SaveSetButton label={submitLabel} />
             </form>
           </div>
         </CardContent>
       </Card>
+      </ViewTransition>
 
       {nextExercise && (
         <Button
