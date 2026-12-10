@@ -1,3 +1,4 @@
+import { resolveBottomNavLinks } from "@/components/nav/links";
 import Link from "next/link";
 import {
   ChevronRight,
@@ -139,7 +140,9 @@ export default async function SettingsPage() {
           <CardTitle className="text-base">Barra inferior</CardTitle>
         </CardHeader>
         <CardContent>
-          <CustomizeBottomNav initialHrefs={profile.bottom_nav_links} />
+          <CustomizeBottomNav
+            initialHrefs={resolveBottomNavLinks(profile.bottom_nav_links).map((l) => l.href)}
+          />
         </CardContent>
       </Card>
 

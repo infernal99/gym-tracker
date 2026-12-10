@@ -1,9 +1,8 @@
 import Link from "next/link";
-import { BarChart3, ChevronRight, Dumbbell, Flame, Scale, Settings, Trophy, Weight } from "lucide-react";
+import { BarChart3, ChevronRight, Dumbbell, Flame, Settings, Trophy, Weight } from "lucide-react";
 import { AIMascotAvatar } from "@/components/ai/ai-mascot-avatar";
 import { requireProfile, getProfileStats } from "@/lib/services/profile";
 import { listWorkoutActivity } from "@/lib/services/training";
-import { listWeightEntries } from "@/lib/services/body";
 import { listAchievementsWithProgress } from "@/lib/services/achievements";
 import { ProfileForm } from "@/components/profile/profile-form";
 import { WorkoutHeatmap } from "@/components/profile/workout-heatmap";
@@ -14,10 +13,9 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 
 export default async function ProfilePage() {
   const profile = await requireProfile();
-  const [activity, stats, weightEntries, achievements] = await Promise.all([
+  const [activity, stats, achievements] = await Promise.all([
     listWorkoutActivity(profile.id),
     getProfileStats(profile.id),
-    listWeightEntries(profile.id),
     listAchievementsWithProgress(profile.id),
   ]);
 
@@ -31,9 +29,6 @@ export default async function ProfilePage() {
   const xpIntoLevel = profile.xp % 500;
   const xpProgress = (xpIntoLevel / 500) * 100;
   const unlockedCount = achievements.filter((a) => a.unlockedAt).length;
-  const currentWeight = weightEntries[weightEntries.length - 1]?.weightKg ?? profile.initial_weight_kg;
-  const previousWeight = weightEntries[weightEntries.length - 2]?.weightKg ?? null;
-  const weightDelta = previousWeight !== null && currentWeight !== null ? currentWeight - previousWeight : null;
 
   return (
     <div className="max-w-2xl space-y-6">
@@ -88,32 +83,6 @@ export default async function ProfilePage() {
             <div>
               <p className="stat-label">Gym Tracker AI</p>
               <p className="font-semibold">Tu entrenador digital</p>
-            </div>
-          </div>
-          <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground" />
-        </Link>
-
-        <Link
-          href="/body"
-          className="card-interactive flex items-center justify-between rounded-xl border bg-card p-4"
-        >
-          <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-primary/10 text-primary">
-              <Scale className="h-5 w-5" />
-            </div>
-            <div>
-              <p className="stat-label">Peso corporal</p>
-              <p className="font-semibold tabular-nums">
-                {currentWeight != null ? `${currentWeight} kg` : "Sin registros"}
-                {weightDelta !== null && weightDelta !== 0 && (
-                  <span
-                    className={`ml-1.5 text-xs font-medium ${weightDelta < 0 ? "text-success" : "text-muted-foreground"}`}
-                  >
-                    {weightDelta > 0 ? "+" : ""}
-                    {weightDelta.toFixed(1)} kg
-                  </span>
-                )}
-              </p>
             </div>
           </div>
           <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground" />

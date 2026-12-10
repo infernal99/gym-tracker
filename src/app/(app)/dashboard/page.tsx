@@ -4,7 +4,6 @@ import { requireProfile } from "@/lib/services/profile";
 import { getDashboardStats } from "@/lib/services/dashboard";
 import { getWeeklySummary } from "@/lib/services/weekly-summary";
 import { getInsights } from "@/lib/services/insights";
-import { getDailyChallenge } from "@/lib/services/daily-challenge";
 import { listTrainingDays } from "@/lib/services/training";
 import { listPendingShares } from "@/lib/services/routines";
 import { openLogAction } from "@/lib/actions/training";
@@ -13,7 +12,6 @@ import { MotivationBanner } from "@/components/dashboard/motivation-banner";
 import { SharedRoutineCard } from "@/components/routines/shared-routine-card";
 import { WeeklySummaryCard } from "@/components/dashboard/weekly-summary-card";
 import { InsightsCard } from "@/components/dashboard/insights-card";
-import { DailyChallengeCard } from "@/components/dashboard/daily-challenge-card";
 import { InstallBanner } from "@/components/pwa/install-banner";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -26,20 +24,12 @@ function greetingForHour(hour: number) {
 
 export default async function DashboardPage() {
   const profile = await requireProfile();
-  // Everything starts at once. The daily challenge needs today's planned
-  // exercises, which stats works out, so it gets them as a promise and runs
-  // its own history query in the meantime instead of queueing behind stats.
-  const statsPromise = getDashboardStats(profile.id, profile.active_template_id);
-  const [stats, trainingDays, weeklySummary, insights, dailyChallenge, pendingShares] =
+  const [stats, trainingDays, weeklySummary, insights, pendingShares] =
     await Promise.all([
-      statsPromise,
+      getDashboardStats(profile.id, profile.active_template_id),
       profile.active_template_id ? listTrainingDays(profile.active_template_id) : Promise.resolve([]),
       getWeeklySummary(profile.id),
       getInsights(profile.id),
-      getDailyChallenge(
-        profile.id,
-        statsPromise.then((s) => s.pendingDayExerciseIds),
-      ),
       listPendingShares(profile.id),
     ]);
 
@@ -162,12 +152,6 @@ export default async function DashboardPage() {
                   <dt className="mt-1.5 text-xs text-muted-foreground">series</dt>
                 </div>
               </dl>
-              {dailyChallenge && (
-                <DailyChallengeCard
-                  challenge={dailyChallenge}
-                  exerciseHref={`/exercises/${dailyChallenge.exercise.slug}`}
-                />
-              )}
               <form action={openLogAction.bind(null, stats.pendingDay.id, true)}>
                 <Button type="submit" size="lg" className="w-full">
                   <NotebookPen className="h-4 w-4" />

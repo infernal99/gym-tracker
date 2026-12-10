@@ -9,11 +9,8 @@ import {
   ClockCounterClockwise,
   House,
   ListChecks,
-  Scales,
   Sparkle,
   Star,
-  Sword,
-  Target,
   Trophy,
   User,
   Users,
@@ -26,6 +23,10 @@ export type NavLink = {
   icon: Icon;
 };
 
+// Objetivos, Peso and Retos are deliberately left out: nobody used them,
+// and the menu read as cluttered. The routes still exist; they just aren't
+// linked anywhere. Re-add an entry here to bring one back.
+//
 // Full nav — source list for the bottom tab bar and the header's "Más"
 // overflow menu, both resolved per-user from this master list.
 export const navLinks: NavLink[] = [
@@ -36,11 +37,8 @@ export const navLinks: NavLink[] = [
   { href: "/train/history", label: "Historial", icon: ClockCounterClockwise },
   { href: "/stats", label: "Estadísticas", icon: ChartBar },
   { href: "/exercises", label: "Ejercicios", icon: Barbell },
-  { href: "/goals", label: "Objetivos", icon: Target },
-  { href: "/body", label: "Peso", icon: Scales },
   { href: "/achievements", label: "Logros", icon: Trophy },
   { href: "/friends", label: "Amigos", icon: Users },
-  { href: "/challenges", label: "Retos", icon: Sword },
   { href: "/groups", label: "Grupos", icon: UsersThree },
   { href: "/profile", label: "Perfil", icon: User },
 ];
@@ -53,7 +51,7 @@ export const DEFAULT_BOTTOM_NAV_HREFS = [
   "/dashboard",
   "/routines",
   "/exercises",
-  "/goals",
+  "/train/history",
   "/profile",
 ];
 
@@ -63,9 +61,15 @@ export const BOTTOM_NAV_SLOT_COUNT = DEFAULT_BOTTOM_NAV_HREFS.length;
 // navLinks order. Falls back to the default set if anything is missing or
 // malformed (e.g. an href that no longer exists).
 export function resolveBottomNavLinks(hrefs: string[]): NavLink[] {
-  const set = new Set(hrefs);
-  const resolved = navLinks.filter((link) => set.has(link.href));
-  return resolved.length === BOTTOM_NAV_SLOT_COUNT
-    ? resolved
-    : navLinks.filter((link) => DEFAULT_BOTTOM_NAV_HREFS.includes(link.href));
+  // Drop hrefs that are no longer in the nav (e.g. a hidden section someone
+  // had pinned) and top the bar back up from the defaults, so one stale
+  // entry doesn't throw away the rest of the user's choice.
+  const known = new Set(navLinks.map((link) => link.href));
+  const chosen = hrefs.filter((href) => known.has(href));
+  for (const href of DEFAULT_BOTTOM_NAV_HREFS) {
+    if (chosen.length >= BOTTOM_NAV_SLOT_COUNT) break;
+    if (!chosen.includes(href)) chosen.push(href);
+  }
+  const set = new Set(chosen.slice(0, BOTTOM_NAV_SLOT_COUNT));
+  return navLinks.filter((link) => set.has(link.href));
 }

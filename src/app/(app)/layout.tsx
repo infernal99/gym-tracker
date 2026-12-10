@@ -1,3 +1,4 @@
+import { resolveBottomNavLinks } from "@/components/nav/links";
 import { redirect } from "next/navigation";
 import { requireProfile } from "@/lib/services/profile";
 import { listUnreadMilestones } from "@/lib/services/notifications";
@@ -28,7 +29,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
             username={profile.username}
             avatarUrl={profile.avatar_url}
             level={profile.level}
-            bottomNavHrefs={profile.bottom_nav_links}
+            bottomNavHrefs={resolveBottomNavLinks(profile.bottom_nav_links).map((l) => l.href)}
           />
         </header>
         <main className="flex-1 overflow-y-auto px-4 pb-6 pt-6">{children}</main>
